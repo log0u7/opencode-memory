@@ -141,6 +141,9 @@ export const MemoryPlugin: Plugin = async (input, options?: PluginOptions) => {
   // distills lessons itself, no separate call).
   const reflectionLoop = parseReflectionActivation(options?.reflection);
   const ops = createMemoryOps(getDb, {
+    // The FTS search = a FRESH connection per call (0.26.2): a long-lived
+    // handle can serve a stale WAL snapshot (the inter-session differential).
+    getSearchDb: () => openMemoryDb(dbPath),
     // Only a HOT save (heat >= threshold, a rare récidive) resets the injected
     // inventory: the next turn re-injects with the hot entry up front. Ordinary
     // lessons keep the system prefix byte-stable (prompt-cache hits) and reach

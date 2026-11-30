@@ -92,7 +92,16 @@ export type MemoryOps = {
 
 export function createMemoryOps(
   getDb: () => MemoryDb,
-  options: { onLessonSaved?: () => void; fingerprint?: () => string | undefined } = {},
+  options: {
+    onLessonSaved?: () => void;
+    fingerprint?: () => string | undefined;
+    /** The FTS search reads ride a FRESH connection per call (0.26.2): a
+     * long-lived handle can serve a stale WAL snapshot while the entries
+     * path stays fresh - the inter-session differential (one session 10
+     * hits, another 0, same store). The caller closes it (the handler
+     * below does, in a finally). */
+    getSearchDb?: () => MemoryDb;
+  } = {},
 ): MemoryOps {
   return {
     save: (args, scope, source, saveOptions = {}) =>
@@ -182,12 +191,18 @@ export function createMemoryOps(
       }),
     search: (args, scope, renderOptions = {}) =>
       run(() => {
-        const hits = search(getDb(), {
-          query: args.query,
-          scope,
-          ...(args.project !== undefined ? { project: args.project } : {}),
-          ...(args.limit !== undefined ? { limit: args.limit } : {}),
-        });
+        const searchDb = options.getSearchDb?.() ?? getDb();
+        let hits: Entry[];
+        try {
+          hits = search(searchDb, {
+            query: args.query,
+            scope,
+            ...(args.project !== undefined ? { project: args.project } : {}),
+            ...(args.limit !== undefined ? { limit: args.limit } : {}),
+          });
+        } finally {
+          if (searchDb !== getDb()) searchDb.close();
+        }
         // Entries served to the model count as used: this is what keeps them off the
         // never-recalled purge proposal.
         if (hits.length > 0) {
