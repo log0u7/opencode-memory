@@ -360,3 +360,48 @@ describe("memory inventory", () => {
     close();
   });
 });
+
+describe("the FTS search rides a fresh ad-hoc connection (0.26.2)", () => {
+  it("the search uses getSearchDb and closes it; touchUsage stays on the long handle", () => {
+    const seedDb = openMemoryDb(join(dir, "memory.db"));
+    seedDb.conn.run(
+      "INSERT INTO entries (id, scope, kind, title, body, tags, created_at, updated_at) VALUES ('e-needle', '/home/logout', 'fact', 'the needle entry', 'the-needle unique body', '[]', ?, ?)",
+      [Date.now(), Date.now()],
+    );
+    seedDb.close();
+
+    const longDb = openMemoryDb(join(dir, "memory.db"));
+    const opened: number[] = [];
+    const closed: number[] = [];
+    const ops = createMemoryOps(() => longDb, {
+      getSearchDb: () => {
+        const d = openMemoryDb(join(dir, "memory.db"));
+        opened.push(1);
+        return {
+          ...d,
+          close: () => {
+            closed.push(1);
+            d.close();
+          },
+        };
+      },
+    });
+    const out = ops.search({ query: "the-needle" }, "/home/logout");
+    expect(out).toContain("1 hits");
+    expect(opened).toHaveLength(1); // the ad-hoc connection opened
+    expect(closed).toHaveLength(1); // AND closed in the finally
+    longDb.close();
+  });
+
+  it("without getSearchDb the search falls back to the long handle", () => {
+    const db = openMemoryDb(join(dir, "memory2.db"));
+    db.conn.run(
+      "INSERT INTO entries (id, scope, kind, title, body, tags, created_at, updated_at) VALUES ('e-n2', '/home/logout', 'fact', 'fallback entry', 'the-fallback unique body', '[]', ?, ?)",
+      [Date.now(), Date.now()],
+    );
+    const ops = createMemoryOps(() => db);
+    const out = ops.search({ query: "the-fallback" }, "/home/logout");
+    expect(out).toContain("1 hits");
+    db.close();
+  });
+});
