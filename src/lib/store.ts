@@ -256,7 +256,13 @@ function changesOf(db: MemoryDb): number {
 /** Whether a save inserted a row or rewrote the one already holding that scope and
  * title, so a caller can tell the model what actually happened. `superseded` names the
  * entry the save replaced through an explicit `supersedes`. */
-export type SaveResult = { entry: Entry; created: boolean; superseded?: string };
+export type SaveResult = {
+  entry: Entry;
+  created: boolean;
+  superseded?: string;
+  /** The fuzzy match the save merged into (the paraphrase re-record). */
+  merged?: { id: string; similarity: number };
+};
 
 export function save(db: MemoryDb, input: EntryInput, options: { now?: number } = {}): Entry {
   return saveEntry(db, input, options).entry;
@@ -264,10 +270,14 @@ export function save(db: MemoryDb, input: EntryInput, options: { now?: number } 
 
 export function saveEntry(
   db: MemoryDb,
-  input: EntryInput,
+  rawInput: EntryInput,
   options: { now?: number } = {},
 ): SaveResult {
-  validateEntry(input);
+  validateEntry(rawInput);
+  // The fuzzy recurrence may rewrite the title (the paraphrase substitutes
+  // the stored one so the exact-match branch does everything); the input is
+  // rebound once, before any use.
+  let input = rawInput;
   const scope = canonicalScope(input.scope);
   const project = canonicalProject(input.project);
   const now = options.now ?? Date.now();
@@ -307,6 +317,25 @@ export function saveEntry(
   // different case is not deduped; and the read-then-write is not transactional, so two
   // concurrent saves of the same title can both insert. Ceiling is a rare duplicate, not
   // data loss. Upgrade path: a normalized key column plus BEGIN IMMEDIATE.
+  // The fuzzy recurrence (0.26.3): a paraphrased re-record must not lose the
+  // heat. Before the exact-title lookup, a close enough LIVE lesson has its
+  // stored title substituted into the input: the exact-title branch then
+  // rewrites THAT row (UPDATE, heat+1, endorsements) - no new merge path.
+  let merged: SaveResult["merged"];
+  if (input.kind === "lesson" && input.supersedes === undefined && input.distinct !== true) {
+    const exact = db.conn.get<{ id: string }>(
+      `SELECT id FROM entries WHERE scope = ? AND lower(trim(title)) = ? AND status = 'current' AND ${LIVE}`,
+      [scope, input.title.trim().toLowerCase()],
+    );
+    if (!exact) {
+      const match = findSimilarLesson(db, scope, input.title, input.paths ?? []);
+      if (match) {
+        input = { ...input, title: match.entry.title };
+        merged = { id: match.entry.id, similarity: match.similarity };
+      }
+    }
+  }
+
   const existing =
     input.supersedes === undefined
       ? db.conn.get<{ id: string; created_at: number; heat: number; endorsed_by: string | null }>(
@@ -362,6 +391,7 @@ export function saveEntry(
         status: "current",
       },
       created: false,
+      ...(merged ? { merged } : {}),
     };
   }
 
@@ -392,7 +422,7 @@ export function saveEntry(
       JSON.stringify(input.tags),
       now,
       now,
-      input.expires_at,
+      input.expires_at ?? null,
       input.source ?? null,
       JSON.stringify(input.paths ?? []),
       input.commit_sha ?? null,
@@ -497,6 +527,144 @@ export function endorseEntry(
  * the author. */
 export function isShareable(entry: Entry): boolean {
   return (entry.endorsed_by ?? []).some((endorser) => endorserName(endorser) !== entry.source);
+}
+
+export const LESSON_MERGE_JACCARD = 0.5;
+export const LESSON_MERGE_JACCARD_WITH_PATH = 0.3;
+
+const STOPWORDS = new Set([
+  // EN
+  "the",
+  "an",
+  "and",
+  "or",
+  "of",
+  "to",
+  "in",
+  "on",
+  "for",
+  "with",
+  "is",
+  "are",
+  "be",
+  "it",
+  "its",
+  "this",
+  "that",
+  "these",
+  "those",
+  "by",
+  "from",
+  "as",
+  "at",
+  "when",
+  "then",
+  "than",
+  "do",
+  "does",
+  "into",
+  "via",
+  // FR (accents stripped)
+  "le",
+  "la",
+  "les",
+  "un",
+  "une",
+  "des",
+  "de",
+  "du",
+  "et",
+  "ou",
+  "en",
+  "au",
+  "aux",
+  "pour",
+  "par",
+  "sur",
+  "dans",
+  "avec",
+  "que",
+  "qui",
+  "est",
+  "sont",
+  "ce",
+  "cet",
+  "cette",
+  "ces",
+  "se",
+  "sa",
+  "son",
+  "ses",
+  "il",
+  "elle",
+  "on",
+  "quand",
+  "puis",
+]);
+// Negations are NEVER stopwords: "use X" vs "don't use X" must not merge.
+const NEGATIONS = new Set([
+  "not",
+  "no",
+  "never",
+  "don",
+  "dont",
+  "doesn",
+  "didn",
+  "isn",
+  "aren",
+  "avoid",
+  "without",
+  "pas",
+  "jamais",
+  "ni",
+  "sans",
+  "evite",
+  "eviter",
+  "ne",
+]);
+
+export function titleTokens(title: string): Set<string> {
+  return new Set(
+    title
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((t) => t.length > 1 && !STOPWORDS.has(t)),
+  );
+}
+
+function jaccard(a: Set<string>, b: Set<string>): number {
+  let inter = 0;
+  for (const t of a) if (b.has(t)) inter += 1;
+  const union = a.size + b.size - inter;
+  return union === 0 ? 0 : inter / union;
+}
+
+const hasNegation = (tokens: Set<string>): boolean => [...tokens].some((t) => NEGATIONS.has(t));
+
+/** The live lesson a paraphrased title re-records, or null. The Jaccard bar
+ * drops when an anchored path is shared: the same file = the same context. */
+export function findSimilarLesson(
+  db: MemoryDb,
+  scope: string,
+  title: string,
+  paths: string[],
+): { entry: Entry; similarity: number } | null {
+  const wanted = titleTokens(title);
+  if (wanted.size === 0) return null;
+  let best: { entry: Entry; similarity: number } | null = null;
+  for (const entry of suggestReplacements(db, { scope, kind: "lesson", title }, 10)) {
+    const tokens = titleTokens(entry.title);
+    if (hasNegation(tokens) !== hasNegation(wanted)) continue;
+    const similarity = jaccard(wanted, tokens);
+    const sharesPath = paths.some((p) => entry.paths?.includes(p) === true);
+    const bar = sharesPath ? LESSON_MERGE_JACCARD_WITH_PATH : LESSON_MERGE_JACCARD;
+    if (similarity >= bar && (best === null || similarity > best.similarity)) {
+      best = { entry, similarity };
+    }
+  }
+  return best;
 }
 
 /**

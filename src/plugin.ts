@@ -230,6 +230,12 @@ export const MemoryPlugin: Plugin = async (input, options?: PluginOptions) => {
             .describe(
               "Publish without peer endorsement: the author vouches for the entry (default false)",
             ),
+          distinct: tool.schema
+            .boolean()
+            .optional()
+            .describe(
+              "Force a new lesson even when a similar live lesson exists (default false: a paraphrase re-records it and heats it)",
+            ),
         },
         execute: async (args, context) =>
           ops.save(

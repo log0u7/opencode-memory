@@ -98,9 +98,13 @@ describe("inventory freshness cost", () => {
       ops.save(
         {
           kind: "lesson",
+          // distinct=true: the synthetic titles share tokens exactly ("lesson" +
+          // the same 40-char filler) - the test exercises the freshness cost,
+          // not the fuzzy merge.
           title: `lesson ${i} ${"t".repeat(40)}`,
           body: "b",
           paths: [`l${i}.txt`],
+          distinct: true,
         },
         repo,
         undefined,

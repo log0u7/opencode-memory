@@ -34,7 +34,9 @@ describe("memory ops", () => {
     const { ops, close } = store();
     for (let i = 1; i <= 5; i += 1) {
       const result = ops.save(
-        { kind: "lesson", title: `burst lesson ${i}`, body: "x" },
+        // distinct=true: the synthetic titles ("burst lesson N") are exactly at
+        // the 0.5 Jaccard bar - the test exercises the cap, not the fuzzy merge.
+        { kind: "lesson", title: `burst lesson ${i}`, body: "x", distinct: true },
         "/w",
         "reflection",
       );
@@ -282,7 +284,7 @@ describe("memory inventory", () => {
 
   it("the cap evicts the coldest facts first while every lesson stays", async () => {
     const { ops, dbPath, getDb, close } = store();
-    ops.save({ kind: "lesson", title: "kept lesson one", body: "rule one" }, "/w");
+    ops.save({ kind: "lesson", title: "kept lesson one", body: "rule one", distinct: true }, "/w");
     for (let i = 0; i < 80; i += 1) {
       ops.save(
         {
@@ -293,7 +295,7 @@ describe("memory inventory", () => {
         "/w",
       );
     }
-    ops.save({ kind: "lesson", title: "kept lesson two", body: "rule two" }, "/w");
+    ops.save({ kind: "lesson", title: "kept lesson two", body: "rule two", distinct: true }, "/w");
 
     const inventory = (await memoryInventory(getDb, dbPath, "/w")) as string;
     expect(inventory).toContain("kept lesson one");
@@ -403,5 +405,21 @@ describe("the FTS search rides a fresh ad-hoc connection (0.26.2)", () => {
     const out = ops.search({ query: "the-fallback" }, "/home/logout");
     expect(out).toContain("1 hits");
     db.close();
+  });
+});
+
+describe("the fuzzy merge report (0.26.3)", () => {
+  it("the save text names the merge and drops the similar-entries suggestion", () => {
+    const { ops, close } = store();
+    ops.save({ kind: "lesson", title: "git tag -m hangs waiting for the editor", body: "x" }, "/w");
+    const result = ops.save(
+      { kind: "lesson", title: "git tag hangs on the editor (vim)", body: "x" },
+      "/w",
+    );
+    expect(result).toContain("merged into");
+    expect(result).toContain("similarity 0.67");
+    expect(result).toContain("heat 2");
+    expect(result).not.toContain("similar entries");
+    close();
   });
 });

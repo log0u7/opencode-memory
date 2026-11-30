@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.26.3] - 2026-11-30
+
+### Fixed
+
+- The fuzzy lesson recurrence: a paraphrased re-record no longer loses the heat. Before the exact-title lookup, a live lesson whose title is close enough (Jaccard 0.5, 0.3 with a shared anchored path; negations never merge) has its stored title substituted into the save — the exact-title branch rewrites THAT row (heat+1, endorsements, no new merge path). `distinct: true` forces a new lesson, non-lesson kinds never merge, the save text reports the merge (`merged into …, similarity …, heat …`) and drops the similar-entries suggestion. Calibration fixture: 45 SAME pairs merge, 25 NEAR-MISS pairs stay apart (the scores from the real lessons store).
+- The INSERT `expires_at` bound `undefined` (the node:sqlite strict bind rejects it): `?? null`.
+
 ## [0.26.2] - 2026-11-30
 
 ### Fixed

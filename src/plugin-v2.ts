@@ -252,6 +252,11 @@ export const MemoryV2 = Plugin.define({
               description:
                 "Publish without peer endorsement: the author vouches for the entry (default false)",
             },
+            distinct: {
+              type: "boolean",
+              description:
+                "Force a new lesson even when a similar live lesson exists (default false: a paraphrase re-records it and heats it)",
+            },
           },
           required: ["kind", "title", "body"],
           additionalProperties: false,
@@ -267,6 +272,7 @@ export const MemoryV2 = Plugin.define({
             paths?: string[];
             supersedes?: string;
             shareable?: boolean;
+            distinct?: boolean;
           };
           // The project scope: the explicit argument when given (the 'global'
           // marker clears it), else the session's project.

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -812,6 +812,181 @@ describe("entry title folding", () => {
     const second = save(db, input({ title: "Use WAL Mode" }));
 
     expect(second.id).toBe(first.id);
+    db.close();
+  });
+});
+
+describe("the fuzzy lesson recurrence (0.26.3, the paraphrase merge)", () => {
+  const seed = (db: ReturnType<typeof openMemoryDb>, title: string, paths?: string[]) => {
+    const res = saveEntry(db, {
+      scope: "/home/logout",
+      kind: "lesson",
+      title,
+      body: "body",
+      tags: [],
+      ...(paths !== undefined ? { paths } : {}),
+    });
+    return res;
+  };
+
+  it("exact re-record x2 -> same id, heat 2 (unchanged)", () => {
+    const db = openMemoryDb(join(dir, "t1.db"));
+    const first = seed(db, "git tag hangs on vim");
+    const again = seed(db, "git tag hangs on vim");
+    expect(again.entry.id).toBe(first.entry.id);
+    expect(again.entry.heat).toBe(2);
+    expect(again.created).toBe(false);
+    db.close();
+  });
+
+  it("paraphrase re-record -> same id, heat 2, similarity 0.67, the FIRST title stored", () => {
+    const db = openMemoryDb(join(dir, "t2.db"));
+    seed(db, "git tag -m hangs waiting for the editor");
+    const again = seed(db, "git tag hangs on the editor (vim)");
+    expect(again.entry.id).not.toBe("");
+    expect(again.entry.title).toBe("git tag -m hangs waiting for the editor");
+    expect(again.entry.heat).toBe(2);
+    expect(again.merged?.similarity).toBeCloseTo(0.67, 2);
+    db.close();
+  });
+
+  it("near-miss -> new id, heat 1", () => {
+    const db = openMemoryDb(join(dir, "t3.db"));
+    seed(db, "git tag hangs on the editor (vim)");
+    const other = seed(db, "git push needs --force-with-lease after rebase");
+    expect(other.merged).toBeUndefined();
+    expect(other.entry.heat).toBe(1); // the fresh lesson = heat 1
+    db.close();
+  });
+
+  it("path bar: a shared path lowers the bar (0.43 with path merges, without = new)", () => {
+    const db = openMemoryDb(join(dir, "t4.db"));
+    seed(db, "wake hot loop on escalation refusal", ["src/lib/wake.ts"]);
+    const withPath = seed(db, "escalation refusal causes a write loop", ["src/lib/wake.ts"]);
+    expect(withPath.merged).toBeDefined();
+    db.close();
+    const db2 = openMemoryDb(join(dir, "t5.db"));
+    seed(db2, "wake hot loop on escalation refusal");
+    const noPath = seed(db2, "escalation refusal causes a write loop");
+    expect(noPath.merged).toBeUndefined();
+    db2.close();
+  });
+
+  it("negation never merges", () => {
+    const db = openMemoryDb(join(dir, "t6.db"));
+    seed(db, "use pnpm for installs");
+    const negated = seed(db, "don't use pnpm for installs");
+    expect(negated.merged).toBeUndefined();
+    db.close();
+  });
+
+  it("distinct=true on the paraphrase -> new id, heat 1", () => {
+    const db = openMemoryDb(join(dir, "t7.db"));
+    seed(db, "git tag -m hangs waiting for the editor");
+    const distinct = saveEntry(db, {
+      scope: "/home/logout",
+      kind: "lesson",
+      title: "git tag hangs on the editor (vim)",
+      body: "body",
+      tags: [],
+      distinct: true,
+    });
+    expect(distinct.merged).toBeUndefined();
+    expect(distinct.created).toBe(true);
+    db.close();
+  });
+
+  it("kind note paraphrase -> never merged", () => {
+    const db = openMemoryDb(join(dir, "t8.db"));
+    saveEntry(db, {
+      scope: "/home/logout",
+      kind: "note",
+      title: "git tag -m hangs waiting for the editor",
+      body: "body",
+      tags: [],
+    });
+    const again = saveEntry(db, {
+      scope: "/home/logout",
+      kind: "note",
+      title: "git tag hangs on the editor (vim)",
+      body: "body",
+      tags: [],
+    });
+    expect(again.merged).toBeUndefined();
+    expect(again.created).toBe(true);
+    db.close();
+  });
+
+  it("accents: évite le cache vs evite le cache = merged", () => {
+    const db = openMemoryDb(join(dir, "t9.db"));
+    seed(db, "évite le cache npm");
+    const plain = seed(db, "evite le cache npm");
+    expect(plain.merged).toBeDefined();
+    expect(plain.entry.title).toBe("évite le cache npm");
+    db.close();
+  });
+});
+
+describe("the lesson-pairs calibration fixture (0.26.3)", () => {
+  const fixture = JSON.parse(
+    readFileSync(join(import.meta.dirname, "fixtures", "lesson-pairs.json"), "utf8"),
+  ) as {
+    same: Array<{ a: string; b: string; paths?: string[]; similarity: number }>;
+    nearMiss: Array<{ a: string; b: string; paths?: string[]; similarity: number }>;
+  };
+
+  it("every SAME pair merges, no NEAR-MISS pair merges", () => {
+    const db = openMemoryDb(join(dir, "calib.db"));
+    const mergedTitles: string[] = [];
+    const scores: number[] = [];
+    for (const pair of fixture.same) {
+      saveEntry(db, {
+        scope: "/home/logout",
+        kind: "lesson",
+        title: pair.a,
+        body: "x",
+        tags: [],
+        ...(pair.paths !== undefined ? { paths: pair.paths } : {}),
+      });
+      const res = saveEntry(db, {
+        scope: "/home/logout",
+        kind: "lesson",
+        title: pair.b,
+        body: "x",
+        tags: [],
+        ...(pair.paths !== undefined ? { paths: pair.paths } : {}),
+      });
+      expect(res.merged, `SAME pair should merge: ${pair.a} ~ ${pair.b}`).toBeDefined();
+      if (res.merged) {
+        scores.push(res.merged.similarity);
+        mergedTitles.push(res.entry.title);
+      }
+    }
+    for (const pair of fixture.nearMiss) {
+      saveEntry(db, {
+        scope: "/home/logout",
+        kind: "lesson",
+        title: pair.a,
+        body: "x",
+        tags: [],
+        ...(pair.paths !== undefined ? { paths: pair.paths } : {}),
+      });
+      const res = saveEntry(db, {
+        scope: "/home/logout",
+        kind: "lesson",
+        title: pair.b,
+        body: "x",
+        tags: [],
+        ...(pair.paths !== undefined ? { paths: pair.paths } : {}),
+      });
+      expect(res.merged, `NEAR-MISS must NOT merge: ${pair.a} ~ ${pair.b}`).toBeUndefined();
+    }
+    // The score distribution: the console prints it, the CI log keeps it.
+    const sorted = [...scores].sort((a, b) => a - b);
+    const pct = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
+    console.log(
+      `fixture scores n=${sorted.length} min=${sorted[0]?.toFixed(2)} p25=${pct(0.25)?.toFixed(2)} p50=${pct(0.5)?.toFixed(2)} p75=${pct(0.75)?.toFixed(2)} max=${sorted.at(-1)?.toFixed(2)}`,
+    );
     db.close();
   });
 });
