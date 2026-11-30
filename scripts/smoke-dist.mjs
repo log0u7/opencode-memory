@@ -32,7 +32,7 @@ function fail(message) {
 
 // tsc emits ESM with double quotes; `import("x")` is dynamic, `from "x"` and
 // `import "x"` are static.
-const STATIC_SPEC = /(?:\bfrom\s*|\bimport\s*)(["'])((?:[^"'\\])+)\1/g;
+const STATIC_SPEC = /(?:\bfrom\s*|\bimport\s*)(["'])((?:[^"'\\\n])+)\1/g;
 const DYNAMIC_SPEC = /\bimport\s*\(\s*(["'])((?:[^"'\\])+)\1\s*\)/g;
 
 // Hosts provide their own plugin API module; it must never be shipped or
