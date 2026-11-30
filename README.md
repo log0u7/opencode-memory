@@ -56,7 +56,7 @@ sequenceDiagram
 ## Safety limits
 
 - Results are capped: at most 50 entries per call, and each body is rendered as a 500-character preview. A tool result has a bounded size whatever the model asks for.
-- `memory_save` rewrites an entry that repeats a scope and title instead of stacking duplicates, and purges expired rows.
+- `memory_save` rewrites an entry that repeats a scope and title instead of stacking duplicates, and purges expired rows. A paraphrased lesson re-record merges too (0.26.3): a Jaccard-0.5 title match (0.3 with a shared anchored path) substitutes the stored title and heats the existing row — negations never merge, `distinct: true` keeps a new lesson apart, non-lesson kinds never merge.
 - `memory_forget` by query only deletes inside the caller's scope (plus the shared `global` scope); by id it trashes the entry wherever it lives, since ids are globally unique. Either way it reports the titles and ids it removed, so a broad query delete is auditable.
 - Entries that look like secrets (`sk-…`, `github_pat_…`, `gho_…`, `glpat-…`, `xoxb-…`, webhook URLs, …) are refused, in the title, kind, body and tags alike.
 

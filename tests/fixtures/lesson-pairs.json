@@ -1,0 +1,359 @@
+{
+  "same": [
+    {
+      "a": "Jenkins PR check routine: notifications + reviews + threads, not just PR comments",
+      "b": "Check routine must include last PR comments, not only reviews/notifications",
+      "similarity": 0.5
+    },
+    {
+      "a": "Jenkins PR check routine: notifications + reviews + threads, not just PR comments",
+      "b": "Check routine: notifications + reviews + review threads + PR comments, never comments-only",
+      "similarity": 0.54
+    },
+    {
+      "a": "Check routine must include last PR comments, not only reviews/notifications",
+      "b": "Check routine: notifications + reviews + review threads + PR comments, never comments-only",
+      "similarity": 0.5
+    },
+    {
+      "a": "virtio-win ISO: layout asymmétrique + pruner inf/cat/sys casse NetKVM (netkvmp.exe requis par l'inf)",
+      "b": "virtio-win pack: PRUNER inf/cat/sys only casse NetKVM - netkvmp.exe est reference par l'inf (drvload 0x80070002)",
+      "similarity": 0.53
+    },
+    {
+      "a": "git tag nu réécrit par hook rtk en annoté+éditeur vim — rtk proxy git tag -a -m = chemin brut sanctionné",
+      "b": "opencode-mesh: git tag nu réécrit par rtk en annoté+vim — échapper via rtk proxy git tag -a -m",
+      "paths": ["projets/github/logout/opencode-mesh"],
+      "similarity": 0.5
+    },
+    {
+      "a": "OpenCode 2 host resolves @opencode/plugin, not @opencode-ai/plugin",
+      "b": "@opencode/plugin, not @opencode-ai/plugin OpenCode host resolves",
+      "similarity": 1
+    },
+    {
+      "a": "glab CLI flags that do not exist (avoid re-testing)",
+      "b": "not exist (avoid re-testing) glab CLI flags that",
+      "similarity": 1
+    },
+    {
+      "a": "Ansible role pinning: manager tag must equal the myvim gitlink",
+      "b": "must equal the myvim gitlink Ansible role pinning: manager tag",
+      "similarity": 1
+    },
+    {
+      "a": "gpu3080 llama.cpp service chain: router wedge, firewall per-port, ssh kills children",
+      "b": "firewall per-port, ssh kills children gpu3080 llama.cpp service chain: router wedge,",
+      "similarity": 1
+    },
+    {
+      "a": "bf-train nssm: --resume cross-model checkpoint = swap hell; explicit --output is the safe pattern",
+      "b": "hell; explicit --output the safe pattern bf-train nssm: --resume cross-model checkpoint swap",
+      "similarity": 1
+    },
+    {
+      "a": "Lesson: admin-merges without CI gate piled 4 regressions on main; local pytest pegs the laptop",
+      "b": "main; local pytest pegs the laptop Lesson: admin-merges without gate piled regressions",
+      "similarity": 1
+    },
+    {
+      "a": "OpenAI/httpx float timeout does NOT bound total request time - drip-feed streams hang pipelines",
+      "b": "request time drip-feed streams hang pipelines OpenAI/httpx float timeout does NOT bound total",
+      "similarity": 1
+    },
+    {
+      "a": "Two sibling subagents raced on one BrainForge worktree; disk-truth reconciliation avoided damage",
+      "b": "worktree; disk-truth reconciliation avoided damage Two sibling subagents raced one BrainForge",
+      "similarity": 1
+    },
+    {
+      "a": "Concurrent agent collision on shared BrainForge worktree (PR 63)",
+      "b": "BrainForge worktree (PR 63) Concurrent agent collision shared",
+      "similarity": 1
+    },
+    {
+      "a": "Completion-only loss fixed training but NOT generation: task-eval still accuracy 0",
+      "b": "NOT generation: task-eval still accuracy Completion-only loss fixed training but",
+      "similarity": 1
+    },
+    {
+      "a": "Task-eval accuracy 0 root cause chain: max_length truncation + template mismatch + flagless corpus",
+      "b": "truncation template mismatch flagless corpus Task-eval accuracy root cause chain: max_length",
+      "similarity": 1
+    },
+    {
+      "a": "Flag prediction probe: the model recites training flags or hallucinates - execution is the only truth path",
+      "b": "flags hallucinates execution the only truth path Flag prediction probe: the model recites training",
+      "similarity": 1
+    },
+    {
+      "a": "augure corpus guard: teach a new layout under the existing technique name",
+      "b": "under the existing technique name augure corpus guard: teach new layout",
+      "similarity": 1
+    },
+    {
+      "a": "OpenWrt 25.12 uci network ipaddr needs CIDR notation",
+      "b": "ipaddr needs CIDR notation OpenWrt 25.12 uci network",
+      "similarity": 1
+    },
+    {
+      "a": "brainforge PR merge: squash only, merge commits blocked at repo level",
+      "b": "commits blocked repo level brainforge merge: squash only, merge",
+      "similarity": 1
+    },
+    {
+      "a": "Dual interface same subnet = blackhole + ARP flux false positives",
+      "b": "ARP flux false positives Dual interface same subnet blackhole",
+      "similarity": 1
+    },
+    {
+      "a": "augure release.yml: push-gems failure after successful publish is a false negative",
+      "b": "successful publish false negative augure release.yml: push-gems failure after",
+      "similarity": 1
+    },
+    {
+      "a": "Id-based contamination audits miss semantic contamination when id namespaces differ (brainforge MR5)",
+      "b": "when namespaces differ (brainforge MR5) Id-based contamination audits miss semantic contamination",
+      "similarity": 1
+    },
+    {
+      "a": "lictor rspec full-suite hangs but every spec file passes individually; handoff mode is expected without ronin-exploits",
+      "b": "passes individually; handoff mode expected without ronin-exploits lictor rspec full-suite hangs but every spec file",
+      "similarity": 1
+    },
+    {
+      "a": "MR6 lesson: best checkpoint (epoch 2, eval_loss 5.2e-05) was never saved; next retrain: 3 epochs + per-epoch saves",
+      "b": "never saved; next retrain: epochs per-epoch saves MR6 lesson: best checkpoint (epoch eval_loss 5.2e-05) was",
+      "similarity": 1
+    },
+    {
+      "a": "OpenCode 2 host resolves @opencode/plugin, not @opencode-ai/plugin",
+      "b": "@opencode/plugin, not @opencode-ai/plugin OpenCode host resolves",
+      "similarity": 1
+    },
+    {
+      "a": "glab CLI flags that do not exist (avoid re-testing)",
+      "b": "not exist (avoid re-testing) glab CLI flags that",
+      "similarity": 1
+    },
+    {
+      "a": "Ansible role pinning: manager tag must equal the myvim gitlink",
+      "b": "must equal the myvim gitlink Ansible role pinning: manager tag",
+      "similarity": 1
+    },
+    {
+      "a": "gpu3080 llama.cpp service chain: router wedge, firewall per-port, ssh kills children",
+      "b": "firewall per-port, ssh kills children gpu3080 llama.cpp service chain: router wedge,",
+      "similarity": 1
+    },
+    {
+      "a": "bf-train nssm: --resume cross-model checkpoint = swap hell; explicit --output is the safe pattern",
+      "b": "hell; explicit --output the safe pattern bf-train nssm: --resume cross-model checkpoint swap",
+      "similarity": 1
+    },
+    {
+      "a": "Lesson: admin-merges without CI gate piled 4 regressions on main; local pytest pegs the laptop",
+      "b": "main; local pytest pegs the laptop Lesson: admin-merges without gate piled regressions",
+      "similarity": 1
+    },
+    {
+      "a": "OpenAI/httpx float timeout does NOT bound total request time - drip-feed streams hang pipelines",
+      "b": "request time drip-feed streams hang pipelines OpenAI/httpx float timeout does NOT bound total",
+      "similarity": 1
+    },
+    {
+      "a": "Two sibling subagents raced on one BrainForge worktree; disk-truth reconciliation avoided damage",
+      "b": "worktree; disk-truth reconciliation avoided damage Two sibling subagents raced one BrainForge",
+      "similarity": 1
+    },
+    {
+      "a": "Concurrent agent collision on shared BrainForge worktree (PR 63)",
+      "b": "BrainForge worktree (PR 63) Concurrent agent collision shared",
+      "similarity": 1
+    },
+    {
+      "a": "Completion-only loss fixed training but NOT generation: task-eval still accuracy 0",
+      "b": "NOT generation: task-eval still accuracy Completion-only loss fixed training but",
+      "similarity": 1
+    },
+    {
+      "a": "Task-eval accuracy 0 root cause chain: max_length truncation + template mismatch + flagless corpus",
+      "b": "truncation template mismatch flagless corpus Task-eval accuracy root cause chain: max_length",
+      "similarity": 1
+    },
+    {
+      "a": "Flag prediction probe: the model recites training flags or hallucinates - execution is the only truth path",
+      "b": "flags hallucinates execution the only truth path Flag prediction probe: the model recites training",
+      "similarity": 1
+    },
+    {
+      "a": "augure corpus guard: teach a new layout under the existing technique name",
+      "b": "under the existing technique name augure corpus guard: teach new layout",
+      "similarity": 1
+    },
+    {
+      "a": "OpenWrt 25.12 uci network ipaddr needs CIDR notation",
+      "b": "ipaddr needs CIDR notation OpenWrt 25.12 uci network",
+      "similarity": 1
+    },
+    {
+      "a": "brainforge PR merge: squash only, merge commits blocked at repo level",
+      "b": "commits blocked repo level brainforge merge: squash only, merge",
+      "similarity": 1
+    },
+    {
+      "a": "Dual interface same subnet = blackhole + ARP flux false positives",
+      "b": "ARP flux false positives Dual interface same subnet blackhole",
+      "similarity": 1
+    },
+    {
+      "a": "augure release.yml: push-gems failure after successful publish is a false negative",
+      "b": "successful publish false negative augure release.yml: push-gems failure after",
+      "similarity": 1
+    },
+    {
+      "a": "Id-based contamination audits miss semantic contamination when id namespaces differ (brainforge MR5)",
+      "b": "when namespaces differ (brainforge MR5) Id-based contamination audits miss semantic contamination",
+      "similarity": 1
+    },
+    {
+      "a": "lictor rspec full-suite hangs but every spec file passes individually; handoff mode is expected without ronin-exploits",
+      "b": "passes individually; handoff mode expected without ronin-exploits lictor rspec full-suite hangs but every spec file",
+      "similarity": 1
+    },
+    {
+      "a": "MR6 lesson: best checkpoint (epoch 2, eval_loss 5.2e-05) was never saved; next retrain: 3 epochs + per-epoch saves",
+      "b": "never saved; next retrain: epochs per-epoch saves MR6 lesson: best checkpoint (epoch eval_loss 5.2e-05) was",
+      "similarity": 1
+    }
+  ],
+  "nearMiss": [
+    {
+      "a": "MR6-v2 30-rep bench: global gain is noise, orw-001 regression is the signal",
+      "b": "MR6-v2 30-rep bench: clean subset signal real but diluted",
+      "similarity": 0.35
+    },
+    {
+      "a": "quartermaster e2e: helm upgrade manuel DOIT inclure les --set net.* (sinon Kea subnet 10.0.0.0/24)",
+      "b": "quartermaster: helm upgrade net partiel = réservations Kea effacées (2e occurrence) + merge ff bloqué par fichier dirty",
+      "similarity": 0.21
+    },
+    {
+      "a": "gpu3080: base64-via-echo push of files >~2KB works, scp into WSL /home fails; nohup in wsl -e bash -c dies with ssh",
+      "b": "scp to gpu3080 lands on Windows side; pipe files through ssh wsl cat instead",
+      "similarity": 0.23
+    },
+    {
+      "a": "auth-forward review BLOCK: foreman tgz périmé flap réel (4/6 renders abort), REMOTE_USER gap vérifié source Foreman",
+      "b": "auth Phase B: Foreman SSO via forwardAuth — le gap REMOTE_USER et le design livré (oauth2-proxy)",
+      "similarity": 0.22
+    },
+    {
+      "a": "roles CI: template-roles.yml rules ne matchent pas molecule/ - le retry relance l'ancien sha",
+      "b": "Standalone CI job: re-declarer les logins registry que la template ne donne pas",
+      "similarity": 0.2
+    },
+    {
+      "a": "git tag hangs in non-interactive shells: tag.gpgSign=true opens vim",
+      "b": "git tag interactif: tag.gpgSign=true global force l'éditeur, toujours -m",
+      "similarity": 0.27
+    },
+    {
+      "a": "json 3.x incompatible Rails 7.0: quirks_mode ArgumentError casse le boot foreman",
+      "b": "json 3.x casse ActiveSupport 7.0 (quirks_mode): pin < 3; trivy aveugle aux incompat API",
+      "similarity": 0.27
+    },
+    {
+      "a": "smb k8s pod: runc gives no effective caps to non-root; smbd must run as root to bind 445",
+      "b": "samba k8s: bind 445 = root (runc, pas de cap non-root) + emptyDir masque les dirs image",
+      "similarity": 0.27
+    },
+    {
+      "a": "PIPELINE RELEASE (4 incidents): verifier version+commit du tag AVANT push, et ne jamais faire gh pr merge sans numero",
+      "b": "Tag: verifier MR merged ET mon merge commit dans origin/main, jamais tagguer par fallback",
+      "similarity": 0.21
+    },
+    {
+      "a": "PIPELINE RELEASE (4 incidents): verifier version+commit du tag AVANT push, et ne jamais faire gh pr merge sans numero",
+      "b": "Release chain: le push de tag JAMAIS chaine derriere un merge qui peut refuser — les 2 incidents du 27/11",
+      "similarity": 0.25
+    },
+    {
+      "a": "git commit: TOUJOURS -m — le commit sans message ouvre vim en bloquant",
+      "b": "Repos Greg = tag.forceSignAnnotated: git tag SANS -m ouvre l'editeur et bloque la chaine",
+      "similarity": 0.2
+    },
+    {
+      "a": "Périmètres: l'édition d'AGENTS.md = opencode-config, pas les sessions plugin",
+      "b": "opencode-config: commit bodies via git commit -F, pas -m à l'oeil",
+      "similarity": 0.23
+    },
+    {
+      "a": "rotation keycloak-client-secrets: env-from-secret pods ne rechargent pas (restart requis)",
+      "b": "Rotation de secrets k8s: envFrom est resolu au demarrage du pod - helm upgrade de secret NE redemarre PAS les pods",
+      "similarity": 0.3
+    },
+    {
+      "a": "PE 20348 check SYSTEMROOT: lit hors SYSTEM\\Setup\\SystemRoot (matrice hive epuisee), fix = build",
+      "b": "PE 20348 (Server 2022): le check SYSTEMROOT lit DriverDatabase\\SystemRoot - le fix = la cle OU l'index 2 natif",
+      "similarity": 0.32
+    },
+    {
+      "a": "PE 20348 check SYSTEMROOT: lit hors SYSTEM\\Setup\\SystemRoot (matrice hive epuisee), fix = build",
+      "b": "check SYSTEMROOT du kernel 20348 lit DriverDatabase - supersedes la version partielle",
+      "similarity": 0.22
+    },
+    {
+      "a": "PE 20348 check SYSTEMROOT: lit hors SYSTEM\\Setup\\SystemRoot (matrice hive epuisee), fix = build",
+      "b": "PE 20348 SYSTEMROOT: le check = BCD winload path vs layout extrait — le hive n'y est pour rien",
+      "paths": ["deploy/helm/quartermaster/charts/media/files/pe-postbuild.sh"],
+      "similarity": 0.25
+    },
+    {
+      "a": "PE 20348 check SYSTEMROOT: lit hors SYSTEM\\Setup\\SystemRoot (matrice hive epuisee), fix = build",
+      "b": "iso_index=2 = le fix validé du check SYSTEMROOT 20348 (PE 2022 booté); le front suivant = le launcher du setup",
+      "paths": ["deploy/helm/quartermaster/charts/media/files/pe-postbuild.sh"],
+      "similarity": 0.29
+    },
+    {
+      "a": "PE 20348 (Server 2022): le check SYSTEMROOT lit DriverDatabase\\SystemRoot - le fix = la cle OU l'index 2 natif",
+      "b": "check SYSTEMROOT du kernel 20348 lit DriverDatabase - supersedes la version partielle",
+      "similarity": 0.31
+    },
+    {
+      "a": "PE 20348 (Server 2022): le check SYSTEMROOT lit DriverDatabase\\SystemRoot - le fix = la cle OU l'index 2 natif",
+      "b": "PE 20348 SYSTEMROOT: le check = BCD winload path vs layout extrait — le hive n'y est pour rien",
+      "similarity": 0.2
+    },
+    {
+      "a": "PE 20348 (Server 2022): le check SYSTEMROOT lit DriverDatabase\\SystemRoot - le fix = la cle OU l'index 2 natif",
+      "b": "iso_index=2 = le fix validé du check SYSTEMROOT 20348 (PE 2022 booté); le front suivant = le launcher du setup",
+      "similarity": 0.37
+    },
+    {
+      "a": "Relances orchestrator: une seule relance, pas de rafale",
+      "b": "Relances orchestrator: verdict déjà posté = jamais de rafale, attendre le détenteur de la balle",
+      "similarity": 0.23
+    },
+    {
+      "a": "Attendre une publication npm : curl --retry ne re-fetch pas un 200 périmé",
+      "b": "curl --retry sur un HEAD 404 ne bloque pas: la version-doc endpoint fait le vrai retry borné",
+      "similarity": 0.2
+    },
+    {
+      "a": "mesh_send cross-host: peer exige le node id COMPLET (uuid), pas la forme courte",
+      "b": "mesh_send retourne une forme instable - ne jamais chaîner mesh_wait sur r.id",
+      "similarity": 0.21
+    },
+    {
+      "a": "curl --retry sur un HEAD 404 ne bloque pas: la version-doc endpoint fait le vrai retry borné",
+      "b": "curl --retry ne retarde PAS un 404 GET: wget --retry-on-http-error=404 --waitretry = le vrai attente bornée",
+      "similarity": 0.29
+    },
+    {
+      "a": "rtk avale tout check à exit code (tsc, biome, vitest) — rtk proxy + echo exit=$?",
+      "b": "biome: $schema version doit égaler la version CLI — et rtk peut lire un check rouge comme EXIT=0",
+      "similarity": 0.2
+    }
+  ]
+}

@@ -79,6 +79,8 @@ export type EntryInput = {
   repo_root?: string;
   /** The entry this one replaces (saveEntry validates and marks the old row). */
   supersedes?: string;
+  /** Force a new lesson even when a similar live lesson exists. */
+  distinct?: boolean;
   /** Publish without peer endorsement: the author vouches, and the save records the
    * author's own endorsement in `endorsed_by`. */
   shareable?: boolean;

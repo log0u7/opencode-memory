@@ -43,6 +43,9 @@ export type SaveArgs = {
   /** Id of the entry this one replaces: the old row is kept as a superseded
    * tombstone instead of stacking a near-duplicate. */
   supersedes?: string | undefined;
+  /** Force a new lesson even when a similar live lesson exists (default false:
+   * a paraphrase re-records it and heats it). */
+  distinct?: boolean | undefined;
   /** Publish without peer endorsement: the author vouches, and the save records the
    * author's own endorsement in `endorsed_by`. */
   shareable?: boolean | undefined;
@@ -141,7 +144,7 @@ export function createMemoryOps(
           args.supersedes === undefined
             ? undefined
             : (resolveIdPrefix(getDb(), args.supersedes) ?? args.supersedes);
-        const { entry, created, superseded } = saveEntry(getDb(), {
+        const { entry, created, superseded, merged } = saveEntry(getDb(), {
           scope,
           kind: args.kind,
           title: args.title,
@@ -156,6 +159,7 @@ export function createMemoryOps(
           ...(supersedes !== undefined ? { supersedes: supersedes } : {}),
           ...(args.shareable !== undefined ? { shareable: args.shareable } : {}),
           ...(args.project !== undefined ? { project: args.project } : {}),
+          ...(args.distinct !== undefined ? { distinct: args.distinct } : {}),
         });
         // Only a row that reached HOT re-injects: rebuilding the inventory changes
         // the system prefix and misses the prompt cache, so ordinary lessons reach
@@ -165,7 +169,9 @@ export function createMemoryOps(
           options.onLessonSaved?.();
         }
         let text = `saved ${entry.id} (${entry.scope}, ${created ? "created" : "updated"})`;
-        if (superseded !== undefined) {
+        if (merged) {
+          text += `saved ${entry.id} (${entry.scope}, merged into ${JSON.stringify(entry.title)}, similarity ${merged.similarity.toFixed(2)}, heat ${entry.heat ?? 0}) - distinct=true keeps a new lesson apart`;
+        } else if (superseded !== undefined) {
           text += `; replaced ${superseded}`;
         } else if (args.supersedes === undefined) {
           // The store stays pure: without an explicit supersedes the answer only names
