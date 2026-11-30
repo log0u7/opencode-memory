@@ -824,6 +824,7 @@ describe("the fuzzy lesson recurrence (0.26.3, the paraphrase merge)", () => {
       title,
       body: "body",
       tags: [],
+      expires_at: null,
       ...(paths !== undefined ? { paths } : {}),
     });
     return res;
@@ -889,6 +890,7 @@ describe("the fuzzy lesson recurrence (0.26.3, the paraphrase merge)", () => {
       title: "git tag hangs on the editor (vim)",
       body: "body",
       tags: [],
+      expires_at: null,
       distinct: true,
     });
     expect(distinct.merged).toBeUndefined();
@@ -904,6 +906,7 @@ describe("the fuzzy lesson recurrence (0.26.3, the paraphrase merge)", () => {
       title: "git tag -m hangs waiting for the editor",
       body: "body",
       tags: [],
+      expires_at: null,
     });
     const again = saveEntry(db, {
       scope: "/home/logout",
@@ -911,6 +914,7 @@ describe("the fuzzy lesson recurrence (0.26.3, the paraphrase merge)", () => {
       title: "git tag hangs on the editor (vim)",
       body: "body",
       tags: [],
+      expires_at: null,
     });
     expect(again.merged).toBeUndefined();
     expect(again.created).toBe(true);
@@ -946,6 +950,7 @@ describe("the lesson-pairs calibration fixture (0.26.3)", () => {
         title: pair.a,
         body: "x",
         tags: [],
+        expires_at: null,
         ...(pair.paths !== undefined ? { paths: pair.paths } : {}),
       });
       const res = saveEntry(db, {
@@ -954,6 +959,7 @@ describe("the lesson-pairs calibration fixture (0.26.3)", () => {
         title: pair.b,
         body: "x",
         tags: [],
+        expires_at: null,
         ...(pair.paths !== undefined ? { paths: pair.paths } : {}),
       });
       expect(res.merged, `SAME pair should merge: ${pair.a} ~ ${pair.b}`).toBeDefined();
@@ -969,6 +975,7 @@ describe("the lesson-pairs calibration fixture (0.26.3)", () => {
         title: pair.a,
         body: "x",
         tags: [],
+        expires_at: null,
         ...(pair.paths !== undefined ? { paths: pair.paths } : {}),
       });
       const res = saveEntry(db, {
@@ -977,6 +984,7 @@ describe("the lesson-pairs calibration fixture (0.26.3)", () => {
         title: pair.b,
         body: "x",
         tags: [],
+        expires_at: null,
         ...(pair.paths !== undefined ? { paths: pair.paths } : {}),
       });
       expect(res.merged, `NEAR-MISS must NOT merge: ${pair.a} ~ ${pair.b}`).toBeUndefined();
