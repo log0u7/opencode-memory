@@ -60,6 +60,7 @@
     "test:coverage": "vitest run --coverage",
     "smoke:dist": "pnpm run build && node scripts/smoke-dist.mjs",
     "verify": "pnpm run check && pnpm run typecheck && pnpm run typecheck:tests && pnpm run test:coverage && pnpm run smoke:dist",
+    "dev": "pnpm run verify",
     "prepare": "lefthook install",
     "typecheck:tests": "tsc -p tsconfig.test.json"
   },
