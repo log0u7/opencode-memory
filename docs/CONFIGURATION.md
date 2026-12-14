@@ -63,3 +63,14 @@ Detection runs once, when the plugin starts: the guidance is part of the cached 
 ## Endorsement and cross-host sharing
 
 No configuration: `shareable: true` on `memory_save` records the author's endorsement, `memory_endorse` adds a peer's, and entries carrying at least one endorsement are exported to the mesh outbox on every push. Refining an entry (same title, or an explicit `supersedes`) carries its endorsements to the replacement, so a shared entry stays shared across refinements.
+
+## Local dev loop
+
+- The host config plugin pin = the local path (this repo): OpenCode loads THIS
+  `dist/`, never npm. `pnpm dev` = the full local loop in one command (biome,
+  both typechecks, vitest with the coverage gates, build, smoke-dist) = a
+  usable dist, zero push.
+- The reload = the session restart. The hot-reload watcher exists but is not
+  relied on (a cooldown can eat a touch).
+- The GitHub push = for the PR/merge only. The CI tests = the safety net, not
+  the dev path.
